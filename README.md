@@ -110,6 +110,51 @@ Das Plugin nutzt:
 - LocalStorage API für die Persistenz
 - Elementor Hooks für die Integration
 
+## Freemius-Integration (Free / Pro)
+
+Dieses Repo ist die **eine gemeinsame Codebasis** für die Free- und die
+Pro-Version. Die Freemius-SDK-Integration liegt in `includes/freemius.php`
+(Bootstrap) und `freemius/` (vendorted SDK, direkt im Repo eingecheckt).
+
+### Einmaliges Setup
+
+1. Produkt im [Freemius-Dashboard](https://dashboard.freemius.com) anlegen
+   ("Add New Product" -> WordPress Plugin), Pläne (Free/Pro) und Preise
+   konfigurieren.
+2. Die von Freemius generierten Werte (`id`, `public_key`, ggf. `secret_key`
+   für serverseitige API-Calls) in `includes/freemius.php` eintragen
+   (aktuell nur Platzhalter `0000` / `pk_XXX...`).
+3. `bin/build.sh` ausführen, um die Auslieferungspakete zu bauen:
+   - `dist/elementor-control-grid.zip` → Free-Version, für **wp.org**
+     (SVN-Upload, `readme.txt` im Root beachten).
+   - `dist/elementor-control-grid-pro.zip` → Pro-Version, als "Premium
+     Version" im Freemius-Dashboard hochladen (Freemius übernimmt danach
+     Checkout, Lizenzverwaltung und automatische Updates für zahlende
+     Kunden).
+
+### Feature-Trennung Free/Pro
+
+Aktuell sind Free und Pro **funktional identisch** — es gibt noch keine
+exklusiven Pro-Features. Sobald welche feststehen:
+
+- Pro-exklusiven Code nach `includes/premium-only/` legen (wird von
+  `bin/build.sh` automatisch aus dem Free-Paket entfernt).
+- Im Code mit `ecg_fs()->can_use_premium_code()` prüfen, ob die Pro-Version
+  mit gültiger Lizenz aktiv ist (siehe
+  `includes/premium-only/README.md` für ein Beispiel).
+
+### Freemius SDK aktualisieren
+
+Das SDK liegt unter `freemius/` (offizielles
+[Freemius WordPress SDK](https://github.com/Freemius/wordpress-sdk)) und
+wird bei Bedarf manuell aktualisiert:
+
+```bash
+rm -rf freemius
+git clone --depth 1 https://github.com/Freemius/wordpress-sdk.git freemius
+rm -rf freemius/.git
+```
+
 ## Lizenz
 
-Dieses Plugin ist Open Source und kann frei verwendet werden.
+Dieses Plugin ist Open Source (GPLv2 or later) und kann frei verwendet werden.
